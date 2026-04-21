@@ -3,7 +3,7 @@
 import { ShoppingCartIcon } from "@heroicons/react/24/outline";
 import { Product } from "@coveo/headless-react/ssr-commerce";
 import { useMockServerCartService } from "../providers/server-cart-provider";
-import { useCart, useProductList } from "@/lib/commerce-engine";
+import { useCart } from "@/lib/commerce-engine";
 import { useState } from "react";
 
 export interface AddToCartButtonProps {
@@ -13,7 +13,6 @@ export interface AddToCartButtonProps {
 export default function AddToCartButton({ product }: AddToCartButtonProps) {
   const { addToCart, isLoading } = useMockServerCartService();
   const coveoHeadlessCart = useCart();
-  const productList = useProductList();
   const [isAdding, setIsAdding] = useState(false);
 
   const handleAddToCart = async () => {
@@ -28,9 +27,9 @@ export default function AddToCartButton({ product }: AddToCartButtonProps) {
         quantity: 1,
       });
 
-      // Since this add to cart button is directly embedded in a product list,
-      // we must also trigger the proper method on the product list, equivalent to a user selecting the product
-      productList.methods?.interactiveProduct({ options: { product } }).select();
+      // Note: productList.interactiveProduct().select() is not called here
+      // because this component may be used in contexts where useProductList is not available
+      // (e.g., recommendation engine). The analytics tracking is handled by the cart update above.
     } catch (error) {
       console.error("Failed to add to cart:", error);
     } finally {
